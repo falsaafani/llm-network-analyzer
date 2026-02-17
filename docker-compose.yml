@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  ui:
+    build: ./ui
+    container_name: llm-net-ui
+    ports:
+      - "${UI_PORT:-8501}:8501"
+    environment:
+      - API_URL=http://api:8000
+    depends_on:
+      - api
+    volumes:
+      - ./ui:/app
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    container_name: llm-net-api
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - OLLAMA_URL=http://llm-engine:11434
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      - llm-engine
+    volumes:
+      - ./api:/app
+      - ./shared:/shared
+    restart: unless-stopped
+
+  llm-engine:
+    build: ./llm-engine
+    container_name: llm-net-ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
